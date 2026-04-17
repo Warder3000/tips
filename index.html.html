@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Расчет давления в воротной вене</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body { 
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            font-size: 16px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed; /* Фиксируем фон */
+            background-size: cover; /* Растягиваем фон */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh; /* Минимальная высота = 100% окна */
+            padding: 20px;
+        }
+        
+        .container { 
+            background: white;
+            border: none;
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 100%;
+            max-width: 650px;
+            margin: 0 auto; /* Центрирование */
+        }
+        
+        /* Остальные стили без изменений */
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #007acc, #00c9ff);
+        }
+
+        .input-group {
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        label { 
+            display: block; 
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        input, select { 
+            width: 100%; 
+            padding: 15px; 
+            margin: 5px 0; 
+            border: 2px solid #e1e8ed;
+            border-radius: 10px; 
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #007acc;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(0, 122, 204, 0.1);
+        }
+        
+        button { 
+            background: linear-gradient(135deg, #007acc 0%, #005a9e 100%); 
+            color: white; 
+            padding: 18px 25px; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 122, 204, 0.3);
+        }
+        
+        .history-btn {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            margin-top: 10px;
+        }
+        
+        .result { 
+            background: linear-gradient(135deg, #f0f8ff 0%, #e3f2fd 100%);
+            padding: 25px; 
+            margin-top: 25px; 
+            border-radius: 15px; 
+            border-left: 5px solid #007acc;
+            display: none;
+            animation: slideIn 0.5s ease forwards;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+        
+        h2 { 
+            font-size: 1.8em; 
+            margin-bottom: 10px; 
+            color: #2c3e50;
+            text-align: center;
+            background: linear-gradient(135deg, #007acc, #00c9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        h3 { 
+            font-size: 1.3em; 
+            color: #007acc;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h3::before {
+            content: '📊';
+            font-size: 1.2em;
+        }
+        
+        .pressure-value {
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .interpretation-box {
+            padding: 15px;
+            border-radius: 10px;
+            background: white;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid;
+        }
+        
+        .floating-icon {
+            position: absolute;
+            font-size: 2em;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+            pointer-events: none; /* Иконки не мешают кликам */
+        }
+        
+        .icon1 { top: 20px; right: 30px; animation-delay: 0s; }
+        .icon2 { bottom: 20px; left: 30px; animation-delay: 2s; }
+        .icon3 { top: 50%; right: 40px; animation-delay: 4s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            cursor: help;
+        }
+        
+        .tooltip::after {
+            content: 'ℹ️';
+            font-size: 0.8em;
+        }
+        
+        .tooltip-text {
+            visibility: hidden;
+            width: 280px;
+            background: #333;
+            color: white;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px;
+            position: absolute;
+            z-index: 10000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 13px;
+            line-height: 1.4;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            left: 50%;
+            bottom: 150%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .calculation-details {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+            max-width: 90%;
+            text-align: center;
+            pointer-events: none;
+        }
+        
+        .history-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 1001;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        /* Убираем белые полосы на мобильных устройствах */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                background-attachment: fixed;
+            }
+            .container {
+                padding: 20px;
+                margin: 0;
+            }
+            .floating-icon {
+                display: none;
+            }
+            .tooltip-text {
+                width: 200px;
+                left: 0;
+                transform: none;
+                bottom: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            .container {
+                padding: 15px;
+            }
+            h2 {
+                font-size: 1.5em;
+            }
+        }
+
+        /* Для очень высоких экранов */
+        @media (min-height: 900px) {
+            body {
+                align-items: center;
+            }
+        }
+
+        /* Фикс для Safari на iOS */
+        @supports (-webkit-touch-callout: none) {
+            body {
+                background-attachment: scroll;
+                min-height: -webkit-fill-available;
+            }
+            html {
+                height: -webkit-fill-available;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="floating-icon icon1">❤️</div>
+        <div class="floating-icon icon2">⚕️</div>
+        <div class="floating-icon icon3">🔬</div>
+        
+        <h2>Расчет давления в воротной вене</h2>
+        
+        <div class="input-group">
+            <label for="liverStiffness">
+                Жесткость печени
+                <span class="tooltip">
+                    <span class="tooltip-text">Измеряется методом эластографии печени (фиброскан)</span>
+                </span>
+            </label>
+            <input type="number" id="liverStiffness" step="0.1" placeholder="Введите значение в кПа" min="0">
+        </div>
+        
+        <div class="input-group">
+            <label for="spleenStiffness">
+                Жесткость селезенки
+                <span class="tooltip">
+                    <span class="tooltip-text">Измеряется методом эластографии селезенки</span>
+                </span>
+            </label>
+            <input type="number" id="spleenStiffness" step="0.1" placeholder="Введите значение в кПа" min="0">
+        </div>
+
+        <div class="input-group">
+            <label for="shuntCount">
+                Количество портосистемных шунтов
+                <span class="tooltip">
+                    <span class="tooltip-text">Портосистемные шунты - это коллатеральные сосуды, которые образуются при портальной гипертензии и частично снижают давление в воротной вене. Определяются при спиральной компьютерной томографии.</span>
+                </span>
+            </label>
+            <select id="shuntCount">
+                <option value="0">0 шунтов</option>
+                <option value="1">1 шунт</option>
+                <option value="2">2 шунта</option>
+                <option value="3">3 шунта</option>
+                <option value="4">4 шунта</option>
+                <option value="5">5 и более шунтов</option>
+            </select>
+        </div>
+        
+        <button id="calculateBtn">
+            <span>🧮 Рассчитать давление</span>
+        </button>
+        
+        <button id="historyBtn" class="history-btn">
+            <span>📋 Показать историю</span>
+        </button>
+        
+        <div id="result" class="result">
+            <h3>Результаты расчета</h3>
+            <div id="calculationDetails" class="calculation-details"></div>
+            <div id="pressureResult" class="pressure-value"></div>
+            <div id="interpretation" class="interpretation-box"></div>
+        </div>
+    </div>
+
+    <script>
+        // Весь ваш JavaScript код остается без изменений
+        class PortalVeinPressureCalculator {
+            constructor() {
+                this.FORMULA_CONSTANTS = {
+                    BASE: 4.8,
+                    LIVER_COEFF: 0.022,
+                    SPLEEN_COEFF: 0.463,
+                    SHUNT_COEFF: 1
+                };
+                
+                this.THRESHOLDS = {
+                    NORMAL: 5,
+                    CLINICAL_HYPERTENSION: 10,
+                    VARICES_FORMATION: 12,
+                    HIGH_RISK: 16
+                };
+                
+                this.INTERPRETATIONS = {
+                    NORMAL: {
+                        text: "✅ Нормальное давление в воротной вене",
+                        color: "#27ae60",
+                        borderColor: "#27ae60"
+                    },
+                    CLINICAL_HYPERTENSION: {
+                        text: "⚠️ Клинически значимая портальная гипертензия",
+                        color: "#f39c12",
+                        borderColor: "#f39c12"
+                    },
+                    VARICES_FORMATION: {
+                        text: "🔴 Формирование пищеводно-желудочных вариксов",
+                        color: "#e74c3c",
+                        borderColor: "#e74c3c"
+                    },
+                    HIGH_RISK: {
+                        text: "💥 Высокий риск варикозного кровотечения",
+                        color: "#c0392b",
+                        borderColor: "#c0392b"
+                    },
+                    CRITICAL: {
+                        text: "🚨 Критический уровень - неизбежность разрыва варикса",
+                        color: "#8e44ad",
+                        borderColor: "#8e44ad"
+                    }
+                };
+            }
+
+            calculatePressure(liverStiffness, spleenStiffness, shuntCount) {
+                this.validateInputs(liverStiffness, spleenStiffness, shuntCount);
+                
+                return this.FORMULA_CONSTANTS.BASE +
+                       this.FORMULA_CONSTANTS.LIVER_COEFF * liverStiffness +
+                       this.FORMULA_CONSTANTS.SPLEEN_COEFF * spleenStiffness -
+                       this.FORMULA_CONSTANTS.SHUNT_COEFF * shuntCount;
+            }
+
+            validateInputs(liverStiffness, spleenStiffness, shuntCount) {
+                if (isNaN(liverStiffness) || isNaN(spleenStiffness)) {
+                    throw new Error('Пожалуйста, введите корректные числовые значения для жесткости печени и селезенки');
+                }
+
+                if (liverStiffness < 0 || spleenStiffness < 0) {
+                    throw new Error('Значения жесткости не могут быть отрицательными');
+                }
+
+                if (shuntCount < 0 || shuntCount > 5) {
+                    throw new Error('Количество шунтов должно быть от 0 до 5');
+                }
+            }
+
+            interpretResult(pressure) {
+                if (pressure < this.THRESHOLDS.NORMAL) {
+                    return this.INTERPRETATIONS.NORMAL;
+                } else if (pressure < this.THRESHOLDS.CLINICAL_HYPERTENSION) {
+                    return this.INTERPRETATIONS.CLINICAL_HYPERTENSION;
+                } else if (pressure < this.THRESHOLDS.VARICES_FORMATION) {
+                    return this.INTERPRETATIONS.VARICES_FORMATION;
+                } else if (pressure < this.THRESHOLDS.HIGH_RISK) {
+                    return this.INTERPRETATIONS.HIGH_RISK;
+                } else {
+                    return this.INTERPRETATIONS.CRITICAL;
+                }
+            }
+
+            formatResult(pressure, interpretation) {
+                return {
+                    pressure: Number(pressure.toFixed(1)),
+                    unit: 'мм рт. ст.',
+                    interpretation: interpretation.text,
+                    color: interpretation.color,
+                    borderColor: interpretation.borderColor,
+                    timestamp: new Date().toISOString(),
+                    formula: 'p = 4.8 + 0.022 × A + 0.463 × B - Z'
+                };
+            }
+        }
+
+        class CalculationHistory {
+            constructor() {
+                this.STORAGE_KEY = 'portalPressureHistory';
+            }
+
+            getHistory() {
+                return JSON.parse(localStorage.getItem(this.STORAGE_KEY) || '[]');
+            }
+
+            addRecord(record) {
+                const history = this.getHistory();
+                history.push(record);
+                
+                if (history.length > 10) {
+                    history.shift();
+                }
+                
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(history));
+            }
+
+            clearHistory() {
+                localStorage.removeItem(this.STORAGE_KEY);
+            }
+
+            exportToCSV() {
+                const history = this.getHistory();
+                if (history.length === 0) return null;
+                
+                const headers = ['Давление', 'Единица', 'Интерпретация', 'Время'];
+                const csv = [
+                    headers.join(','),
+                    ...history.map(record => 
+                        `${record.pressure},${record.unit},"${record.interpretation}",${record.timestamp}`
+                    )
+                ].join('\n');
+                
+                return csv;
+            }
+
+            downloadHistory() {
+                const csv = this.exportToCSV();
+                if (!csv) {
+                    this.showNotification('История пуста', 'info');
+                    return;
+                }
+                
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `portal_pressure_history_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            }
+
+            showNotification(message, type = 'info') {
+                const colors = {
+                    info: '#3498db',
+                    success: '#27ae60',
+                    warning: '#f39c12',
+                    error: '#e74c3c'
+                };
+                
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.style.background = colors[type];
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+        }
+
+        class UIManager {
+            constructor(calculator, history) {
+                this.calculator = calculator;
+                this.history = history;
+                this.elements = this.cacheElements();
+                this.initEventListeners();
+            }
+
+            cacheElements() {
+                return {
+                    liverStiffness: document.getElementById('liverStiffness'),
+                    spleenStiffness: document.getElementById('spleenStiffness'),
+                    shuntCount: document.getElementById('shuntCount'),
+                    resultContainer: document.getElementById('result'),
+                    pressureResult: document.getElementById('pressureResult'),
+                    interpretation: document.getElementById('interpretation'),
+                    calculationDetails: document.getElementById('calculationDetails'),
+                    calculateBtn: document.getElementById('calculateBtn'),
+                    historyBtn: document.getElementById('historyBtn')
+                };
+            }
+
+            initEventListeners() {
+                this.elements.calculateBtn.addEventListener('click', () => this.handleCalculate());
+                this.elements.historyBtn.addEventListener('click', () => this.showHistory());
+                
+                const inputs = document.querySelectorAll('input, select');
+                inputs.forEach(input => {
+                    input.addEventListener('focus', () => {
+                        input.parentElement.style.transform = 'scale(1.02)';
+                    });
+                    
+                    input.addEventListener('blur', () => {
+                        input.parentElement.style.transform = 'scale(1)';
+                    });
+                    
+                    if (input.type === 'number') {
+                        input.addEventListener('input', () => this.validateNumberInput(input));
+                    }
+                });
+
+                document.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+                        this.handleCalculate();
+                    }
+                });
+            }
+
+            validateNumberInput(input) {
+                const value = parseFloat(input.value);
+                if (value < 0) {
+                    input.value = Math.abs(value);
+                    this.showNotification('Значение не может быть отрицательным', 'warning');
+                }
+            }
+
+            async handleCalculate() {
+                try {
+                    const liverStiffness = parseFloat(this.elements.liverStiffness.value);
+                    const spleenStiffness = parseFloat(this.elements.spleenStiffness.value);
+                    const shuntCount = parseInt(this.elements.shuntCount.value);
+
+                    await this.showLoading();
+
+                    const pressure = this.calculator.calculatePressure(
+                        liverStiffness, 
+                        spleenStiffness, 
+                        shuntCount
+                    );
+                    
+                    const interpretation = this.calculator.interpretResult(pressure);
+                    const result = this.calculator.formatResult(pressure, interpretation);
+                    
+                    this.displayResult(result);
+                    this.history.addRecord(result);
+                    
+                } catch (error) {
+                    this.showError(error.message);
+                }
+            }
+
+            async showLoading() {
+                const originalText = this.elements.calculateBtn.innerHTML;
+                this.elements.calculateBtn.innerHTML = '⏳ Расчет...';
+                this.elements.calculateBtn.disabled = true;
+                
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                this.elements.calculateBtn.innerHTML = originalText;
+                this.elements.calculateBtn.disabled = false;
+            }
+
+            displayResult(result) {
+                this.elements.pressureResult.innerHTML = 
+                    `${result.pressure} <small>${result.unit}</small>`;
+                this.elements.pressureResult.style.color = result.color;
+                
+                this.elements.interpretation.innerHTML = result.interpretation;
+                this.elements.interpretation.style.color = result.color;
+                this.elements.interpretation.style.borderLeftColor = result.borderColor;
+                
+                this.elements.calculationDetails.innerHTML = `
+                    <strong>Формула расчета:</strong> ${result.formula}<br>
+                    <strong>Время расчета:</strong> ${new Date(result.timestamp).toLocaleString('ru-RU')}
+                `;
+                
+                this.elements.resultContainer.style.display = 'block';
+                this.elements.resultContainer.style.animation = 'none';
+                
+                setTimeout(() => {
+                    this.elements.resultContainer.style.animation = 'slideIn 0.5s ease forwards';
+                }, 10);
+            }
+
+            showHistory() {
+                const records = this.history.getHistory();
+                
+                if (records.length === 0) {
+                    this.showNotification('История расчетов пуста', 'info');
+                    return;
+                }
+                
+                const historyHtml = records
+                    .slice()
+                    .reverse()
+                    .map((record, index) => `
+                        <div style="padding: 10px; margin: 5px 0; background: #f8f9fa; border-radius: 5px; border-left: 4px solid ${record.color}">
+                            <strong>${record.pressure} ${record.unit}</strong><br>
+                            <small>${record.interpretation}</small><br>
+                            <small style="color: #999;">${new Date(record.timestamp).toLocaleString('ru-RU')}</small>
+                        </div>
+                    `)
+                    .join('');
+                
+                const historyContainer = document.createElement('div');
+                historyContainer.className = 'history-container';
+                historyContainer.innerHTML = `
+                    <h4 style="margin-bottom: 15px; color: #2c3e50;">История расчетов</h4>
+                    <div style="margin-bottom: 15px;">
+                        <button id="closeHistoryBtn" 
+                                style="background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; margin-right: 10px; cursor: pointer;">
+                            Закрыть
+                        </button>
+                        <button id="downloadHistoryBtn" 
+                                style="background: #3498db; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">
+                            Скачать CSV
+                        </button>
+                        <button id="clearHistoryBtn" 
+                                style="background: #95a5a6; color: white; border: none; padding: 8px 15px; border-radius: 5px; margin-left: 10px; cursor: pointer;">
+                            Очистить
+                        </button>
+                    </div>
+                    <div style="max-height: 50vh; overflow-y: auto;">
+                        ${historyHtml}
+                    </div>
+                `;
+                
+                document.body.appendChild(historyContainer);
+                
+                document.getElementById('closeHistoryBtn').onclick = () => {
+                    historyContainer.remove();
+                };
+                
+                document.getElementById('downloadHistoryBtn').onclick = () => {
+                    this.history.downloadHistory();
+                };
+                
+                document.getElementById('clearHistoryBtn').onclick = () => {
+                    if (confirm('Вы уверены, что хотите очистить историю?')) {
+                        this.history.clearHistory();
+                        historyContainer.remove();
+                        this.showNotification('История очищена', 'success');
+                    }
+                };
+                
+                setTimeout(() => {
+                    document.addEventListener('click', function closeHistory(e) {
+                        if (!historyContainer.contains(e.target) && 
+                            e.target !== this.elements.historyBtn) {
+                            historyContainer.remove();
+                            document.removeEventListener('click', closeHistory);
+                        }
+                    }.bind(this));
+                }, 100);
+            }
+
+            showError(message) {
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.style.background = '#e74c3c';
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }, 5000);
+            }
+
+            showNotification(message, type = 'info') {
+                this.history.showNotification(message, type);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const calculator = new PortalVeinPressureCalculator();
+            const history = new CalculationHistory();
+            const uiManager = new UIManager(calculator, history);
+        });
+    </script>
+</body>
+</html>                    
